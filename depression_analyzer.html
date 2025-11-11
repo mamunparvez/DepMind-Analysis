@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depression Risk Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .shap-bar-positive { background: linear-gradient(to right, #6366F1, #D946EF); }
+        .shap-bar-negative { background: linear-gradient(to right, #22D3EE, #0E9F6E); }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        input[type="range"]::-webkit-slider-runnable-track { background: #374151; height: 4px; border-radius: 99px; }
+        input[type="range"]::-moz-range-track { background: #374151; height: 4px; border-radius: 99px; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; background: #A78BFA; border-radius: 50%; cursor: pointer; margin-top: -6px; }
+        input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; background: #A78BFA; border-radius: 50%; cursor: pointer; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 min-h-screen bg-cover bg-fixed bg-center" style="background-image: url('https://images.unsplash.com/photo-1539183302395-6f688e58f46a?auto=format&fit=crop&w=1740&q=80');">
+    <div class="min-h-screen w-full bg-gray-900/95 backdrop-blur-sm">
+        <div class="container mx-auto p-4 sm:p-6 lg:p-12">
+            
+            <header class="text-center mb-8">
+                <h1 class="text-3xl sm:text-4xl font-bold text-white mb-2">Depression Risk & Contributor Analysis</h1>
+                <p class="text-lg text-gray-400"> An AI-Powered Analysis of Depression Risk Factors.</p>
+            </header>
+
+            <div class="bg-red-900 border border-red-700 text-red-200 px-4 py-3 rounded-lg mb-8 shadow-lg" role="alert">
+                <strong class="font-bold">Not a Medical Diagnosis.</strong>
+                <span class="block sm:inline">This is a proof-of-concept for a machine learning project. It is not a medical tool. If you are in distress, please contact a healthcare professional or a crisis hotline.</span>
+            </div>
+
+            <div class="lg:flex lg:space-x-10">
+                <div class="lg:w-1/2 bg-gray-800 p-6 sm:p-8 rounded-2xl shadow-xl border border-gray-700">
+                    <h2 class="text-xl sm:text-2xl font-semibold mb-6 text-white">Enter Your Information</h2>
+                    <form id="analysis-form" class="space-y-6">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label for="Gender" class="block text-sm font-medium text-gray-300">Gender</label>
+                                <select id="Gender" name="Gender" class="mt-1 block w-full bg-gray-700 border-gray-600 rounded-lg shadow-sm focus:border-violet-500 focus:ring-violet-500 text-white">
+                                    <option value="0">Female</option>
+                                    <option value="1">Male</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="Age" class="block text-sm font-medium text-gray-300">Age</label>
+                                <input type="number" id="Age" name="Age" class="mt-1 block w-full bg-gray-700 border-gray-600 rounded-lg shadow-sm focus:border-violet-500 focus:ring-violet-500 text-white" value="30" min="18" max="60">
+                            </div>
+                            <div>
+                                <label for="Working Professional or Student" class="block text-sm font-medium text-gray-300">Student/Professional</label>
+                                <select id="Working Professional or Student" name="Working Professional or Student" class="mt-1 block w-full bg-gray-700 border-gray-600 rounded-lg shadow-sm focus:border-violet-500 focus:ring-violet-500 text-white">
+                                    <option value="0">Student</option>
+                                    <option value="1">Professional</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                            <div>
+                                <label for="Academic Pressure" class="block text-sm font-medium text-gray-300">Academic Pressure (1-5)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" id="Academic Pressure" name="Academic Pressure" class="w-full h-2 rounded-lg cursor-pointer" min="1" max="5" value="3" step="0.1">
+                                    <span id="Academic Pressure-value" class="font-medium text-violet-300 w-12 text-right">3.0</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="Work Pressure" class="block text-sm font-medium text-gray-300">Work Pressure (1-5)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" id="Work Pressure" name="Work Pressure" class="w-full h-2 rounded-lg cursor-pointer" min="1" max="5" value="3" step="0.1">
+                                    <span id="Work Pressure-value" class="font-medium text-violet-300 w-12 text-right">3.0</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="Study Satisfaction" class="block text-sm font-medium text-gray-300">Study Satisfaction (1-5)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" id="Study Satisfaction" name="Study Satisfaction" class="w-full h-2 rounded-lg cursor-pointer" min="1" max="5" value="3" step="0.1">
+                                    <span id="Study Satisfaction-value" class="font-medium text-violet-300 w-12 text-right">3.0</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="Job Satisfaction" class="block text-sm font-medium text-gray-300">Job Satisfaction (1-5)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" id="Job Satisfaction" name="Job Satisfaction" class="w-full h-2 rounded-lg cursor-pointer" min="1" max="5" value="3" step="0.1">
+                                    <span id="Job Satisfaction-value" class="font-medium text-violet-300 w-12 text-right">3.0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4">
+                            <div>
+                                <label for="Sleep Duration" class="block text-sm font-medium text-gray-300">Sleep Quality (Low-High)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" id="Sleep Duration" name="Sleep Duration" class="w-full h-2 rounded-lg cursor-pointer" min="0" max="35" value="15" step="1">
+                                    <span id="Sleep Duration-value" class="font-medium text-violet-300 w-12 text-right">15</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="Dietary Habits" class="block text-sm font-medium text-gray-300">Diet Quality (Index)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" id="Dietary Habits" name="Dietary Habits" class="w-full h-2 rounded-lg cursor-pointer" min="0" max="23" value="10" step="1">
+                                    <span id="Dietary Habits-value" class="font-medium text-violet-300 w-12 text-right">10</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="Degree" class="block text-sm font-medium text-gray-300">Education (Index)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" id="Degree" name="Degree" class="w-full h-2 rounded-lg cursor-pointer" min="0" max="115" value="50" step="1">
+                                    <span id="Degree-value" class="font-medium text-violet-300 w-12 text-right">50</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label for="Work/Study Hours" class="block text-sm font-medium text-gray-300">Work/Study Hours (0-12)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" id="Work/Study Hours" name="Work/Study Hours" class="w-full h-2 rounded-lg cursor-pointer" min="0" max="12" value="8" step="1">
+                                    <span id="Work/Study Hours-value" class="font-medium text-violet-300 w-12 text-right">8</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="Financial Stress" class="block text-sm font-medium text-gray-300">Financial Stress (1-5)</label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="range" id="Financial Stress" name="Financial Stress" class="w-full h-2 rounded-lg cursor-pointer" min="1" max="5" value="3" step="0.1">
+                                    <span id="Financial Stress-value" class="font-medium text-violet-300 w-12 text-right">3.0</span>
+                                </div>
+                            </div>
+                             <div>
+                                <label for="Family History of Mental Illness" class="block text-sm font-medium text-gray-300">Family History?</label>
+                                <select id="Family History of Mental Illness" name="Family History of Mental Illness" class="mt-1 block w-full bg-gray-700 border-gray-600 rounded-lg shadow-sm focus:border-violet-500 focus:ring-violet-500 text-white">
+                                    <option value="0">No</option>
+                                    <option value="1">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-2">
+                             <label for="Have you ever had suicidal thoughts ?" class="block text-sm font-medium text-gray-300">History of Suicidal Thoughts?</label>
+                             <select id="Have you ever had suicidal thoughts ?" name="Have you ever had suicidal thoughts ?" class="mt-1 block w-full bg-gray-700 border-gray-600 rounded-lg shadow-sm focus:border-violet-500 focus:ring-violet-500 text-white">
+                                 <option value="0">No</option>
+                                 <option value="1">Yes</option>
+                             </select>
+                         </div>
+                    </form>
+                </div>
+
+                <div id="results" class="lg:w-1/2 mt-8 lg:mt-0 p-6 sm:p-8 rounded-2xl bg-gray-800 shadow-xl border border-gray-700">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mb-6 text-center">Live Analysis Results</h2>
+                    <div id="loading" class="text-center text-violet-300 hidden">Loading...</div>
+
+                    <div id="results-content" class="hidden">
+                        <div id="prediction-card" class="rounded-lg p-6 mb-6 text-center shadow-inner">
+                            <h3 class="text-xl font-semibold mb-2 text-gray-300">Risk Assessment</h3>
+                            <p id="prediction-text" class="text-2xl sm:text-3xl font-bold"></p>
+                            <p id="prediction-prob" class="text-md text-gray-400"></p>
+                        </div>
+                        <div class="mb-6">
+                            <h3 class="text-xl font-semibold mb-4 text-white">Key Contributing Factors</h3>
+                            <p class="text-sm text-gray-400 mb-4"> A full SHAP analysis would run on the server.</p>
+                            <div id="shap-chart" class="space-y-4"></div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4 text-white">Suggestions & Resources</h3>
+                            <div class="bg-gray-900 p-4 rounded-lg border border-gray-700">
+                                <ul id="solutions-list" class="space-y-3 list-disc list-inside text-gray-300"></ul>
+                                <hr class="border-gray-700 my-4">
+                                <p class="text-sm font-medium text-gray-400">General Resources:</p>
+                                <ul class="list-disc list-inside text-sm text-blue-400">
+                                    <li><a href="#" class="hover:underline">National Alliance on Mental Illness (NAMI)</a></li>
+                                    <li><a href="#" class="hover:underline">Crisis Text Line (Text HOME to 741741)</a></li>
+                                    <li><a href="#" class="hover:underline">Find a local therapist</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('analysis-form');
+            const allInputs = form.querySelectorAll('input, select');
+            const loadingIndicator = document.getElementById('loading');
+            const resultsContent = document.getElementById('results-content');
+            
+            // --- This list MUST match the 14 features in your model ---
+            const ALL_FEATURES = [
+                'Gender', 'Age', 'Working Professional or Student', 'Academic Pressure',
+                'Work Pressure', 'Study Satisfaction', 'Job Satisfaction', 'Sleep Duration',
+                'Dietary Habits', 'Degree', 'Have you ever had suicidal thoughts ?',
+                'Work/Study Hours', 'Financial Stress', 'Family History of Mental Illness'
+            ];
+
+            // --- Function to update slider values dynamically ---
+            const sliders = form.querySelectorAll('input[type="range"]');
+            sliders.forEach(slider => {
+                const valueSpan = document.getElementById(`${slider.id}-value`);
+                if (valueSpan) {
+                    valueSpan.textContent = slider.value; // Set initial
+                    slider.addEventListener('input', (e) => {
+                        valueSpan.textContent = e.target.value; // Update on change
+                    });
+                }
+            });
+
+            // --- Main Analysis Function ---
+            async function runAnalysis() {
+                loadingIndicator.classList.remove('hidden');
+                resultsContent.classList.add('hidden');
+
+                // --- Get all 14 form values ---
+                const values = {};
+                ALL_FEATURES.forEach(featureName => {
+                    const inputElement = document.getElementById(featureName);
+                    if (inputElement) {
+                        values[featureName] = inputElement.value;
+                    } else {
+                        console.warn(`Missing form input for: ${featureName}`);
+                    }
+                });
+
+                // --- Call the Back-End API ---
+                try {
+                    const response = await fetch('http://127.0.0.1:5000/predict', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(values) // Send all 14 values
+                    });
+
+                    if (!response.ok) {
+                        const err = await response.json();
+                        throw new Error(`HTTP error! Status: ${response.status}, Message: ${err.error}`);
+                    }
+                    
+                    const analysis = await response.json();
+                    
+                    // Display the REAL results
+                    displayRealResults(analysis, values);
+
+                } catch (error) {
+                    console.error('Error fetching prediction:', error);
+                    const predictionText = document.getElementById('prediction-text');
+                    predictionText.textContent = "Error: Could not connect to model.";
+                    document.getElementById('prediction-card').classList.add('bg-red-900', 'text-red-200');
+                } finally {
+                    loadingIndicator.classList.add('hidden');
+                    resultsContent.classList.remove('hidden');
+                    resultsContent.classList.add('fade-in');
+                }
+            }
+
+            // Add an 'input' listener to every form element
+            allInputs.forEach(input => {
+                input.addEventListener('input', runAnalysis);
+            });
+            
+            // Run analysis on page load
+            runAnalysis();
+
+            // --- Function to Display Results ---
+            function displayRealResults(analysis, formValues) {
+                const predictionCard = document.getElementById('prediction-card');
+                const predictionText = document.getElementById('prediction-text');
+                const predictionProb = document.getElementById('prediction-prob');
+                
+                // 1. Show REAL Prediction
+                predictionCard.classList.remove('bg-red-900', 'bg-yellow-900', 'bg-green-900');
+                if (analysis.prediction === 1) { // 1 = High Risk
+                    predictionText.textContent = "High Risk";
+                    predictionCard.classList.add('bg-red-900', 'text-red-200');
+                    predictionProb.textContent = `Confidence: ${(analysis.probability * 100).toFixed(0)}%`;
+                } else { // 0 = Low Risk
+                    predictionText.textContent = "Low Risk";
+                    predictionCard.classList.add('bg-green-900', 'text-green-200');
+                    predictionProb.textContent = `Confidence: ${((1 - analysis.probability) * 100).toFixed(0)}%`;
+                }
+
+                // 2. --- SIMULATION: "Why" Analysis ---
+                const shapFactors = simulateWhy(formValues);
+                
+                const shapChart = document.getElementById('shap-chart');
+                shapChart.innerHTML = ''; // Clear old chart
+                
+                const positiveFactors = shapFactors.filter(f => f.positive).slice(0, 3);
+                if (positiveFactors.length > 0) {
+                    shapChart.innerHTML += `<h4 class="text-md font-semibold text-gray-400 mb-2">Factors Increasing Risk (Simulation):</h4>`;
+                    positiveFactors.forEach(factor => {
+                        const barWidth = (factor.value / 0.4) * 100;
+                        shapChart.innerHTML += `
+                            <div class="mb-3">
+                                <div class="flex justify-between text-sm font-medium mb-1">
+                                    <span class="text-gray-200">${factor.label}</span>
+                                    <span class="text-red-300">+${factor.value.toFixed(2)}</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2.5">
+                                    <div class="shap-bar-positive h-2.5 rounded-full" style="width: ${Math.min(barWidth, 100)}%"></div>
+                                </div>
+                            </div>`;
+                    });
+                }
+                
+                // 3. --- NEW: Build Dynamic Solutions List ---
+                const solutions = getDynamicSuggestions(formValues, analysis.prediction);
+                const solutionsList = document.getElementById('solutions-list');
+                solutionsList.innerHTML = ''; // Clear old list
+                
+                solutions.forEach(solution => {
+                    solutionsList.innerHTML += `<li>${solution}</li>`;
+                });
+            }
+            
+            // --- This function simulates the SHAP "Why" analysis ---
+            function simulateWhy(values) {
+                let shapFactors = [];
+
+                // Renaming keys for easier access (JS doesn't like spaces in keys)
+                const v = {
+                    suicidal: values['Have you ever had suicidal thoughts ?'],
+                    financial: parseFloat(values['Financial Stress']),
+                    workPressure: parseFloat(values['Work Pressure']),
+                    academic: parseFloat(values['Academic Pressure']),
+                    sleep: parseFloat(values['Sleep Duration']),
+                    jobSatisfaction: parseFloat(values['Job Satisfaction']),
+                    studySatisfaction: parseFloat(values['Study Satisfaction'])
+                };
+
+                if (v.suicidal == '1') {
+                    shapFactors.push({ label: 'History of Suicidal Thoughts', value: 0.4, positive: true });
+                }
+                if (v.financial >= 4) {
+                    shapFactors.push({ label: 'High Financial Stress', value: (v.financial * 0.06), positive: true });
+                }
+                if (v.workPressure >= 4) {
+                    shapFactors.push({ label: 'High Work Pressure', value: (v.workPressure * 0.05), positive: true });
+                }
+                if (v.academic >= 4) {
+                    shapFactors.push({ label: 'High Academic Pressure', value: (v.academic * 0.05), positive: true });
+                }
+                if (v.sleep < 15) { // Assuming '15' is a low encoded value for sleep
+                    shapFactors.push({ label: 'Poor Sleep Quality', value: ((15 - v.sleep) * 0.02), positive: true });
+                }
+                if (v.jobSatisfaction < 2) {
+                    shapFactors.push({ label: 'Low Job Satisfaction', value: ((2 - v.jobSatisfaction) * 0.04), positive: true });
+                }
+                if (v.studySatisfaction < 2) {
+                    shapFactors.push({ label: 'Low Study Satisfaction', value: ((2 - v.studySatisfaction) * 0.04), positive: true });
+                }
+                
+                return shapFactors.sort((a, b) => b.value - a.value);
+            }
+
+            // --- NEW: This function generates suggestions based on inputs ---
+            function getDynamicSuggestions(values, prediction) {
+                let solutions = [];
+
+                // Renaming keys for easier access
+                const v = {
+                    suicidal: values['Have you ever had suicidal thoughts ?'],
+                    financial: parseFloat(values['Financial Stress']),
+                    workPressure: parseFloat(values['Work Pressure']),
+                    academic: parseFloat(values['Academic Pressure']),
+                    sleep: parseFloat(values['Sleep Duration']),
+                    family: values['Family History of Mental Illness']
+                };
+
+                // --- PRIORITY 1: Critical Issues ---
+                if (v.suicidal == '1') {
+                    solutions.push("<strong>Critical:</strong> You indicated a history of suicidal thoughts. If you are struggling, please reach out to a crisis line or a mental health professional immediately.");
+                }
+
+                // --- PRIORITY 2: High Stressors ---
+                if (v.financial >= 4) {
+                    solutions.push("<strong>High Financial Stress:</strong> This is a major contributor. Consider exploring free financial counseling services or creating a structured budget.");
+                }
+                if (v.workPressure >= 4) {
+                    solutions.push("<strong>High Work Pressure:</strong> This is impacting your well-being. It may be helpful to discuss boundaries with your manager or see if tasks can be re-distributed.");
+                }
+                if (v.academic >= 4) {
+                    solutions.push("<strong>High Academic Pressure:</strong> This is a significant stressor. Connect with university counseling services, form study groups, and schedule protected time for breaks.");
+                }
+
+                // --- PRIORITY 3: Lifestyle Factors ---
+                if (v.sleep < 15) { // Assuming '15' is a low encoded value
+                    solutions.push("<strong>Poor Sleep Quality:</strong> Lack of quality sleep is a critical factor. Aim for a consistent sleep schedule and create a relaxing, screen-free bedtime routine.");
+                }
+
+                // --- PRIORITY 4: Genetic/Family Factors ---
+                if (v.family == '1') {
+                    solutions.push("<strong>Family History:</strong> You noted a family history. This can be a risk factor, which makes proactive self-care, like regular check-ins with a professional, even more important.");
+                }
+
+                // --- Default Suggestion ---
+                if (solutions.length === 0 && prediction === 0) {
+                    solutions.push("Your inputs indicate a low-risk profile. Continue to prioritize your mental well-being and maintain these healthy habits!");
+                } else if (solutions.length === 0 && prediction === 1) {
+                    solutions.push("The model indicates a high risk based on a combination of factors. It is highly recommended to speak with a mental health professional to discuss these feelings.");
+                }
+
+                return solutions;
+            }
+
+        });
+    </script>
+</body>
+</html>
